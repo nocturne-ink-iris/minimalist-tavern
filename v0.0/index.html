@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MinimalistTavern</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="top-controls">
+    <button id="settings-btn" class="settings-btn" title="Настройки">⚙ Настройки</button>
+    <label class="stream-toggle" title="Включить или выключить потоковый ответ">
+      <input id="api-stream" type="checkbox">
+      <span>Стриминг</span>
+    </label>
+  </div>
+
+  <main class="chat-container">
+    <div id="messages" class="messages"></div>
+
+    <form id="chat-form" class="input-area">
+      <textarea
+        id="user-input"
+        rows="1"
+        placeholder="Напиши сообщение... (Enter — отправить, Shift+Enter — новая строка)"
+        autofocus
+      ></textarea>
+      <button type="submit" class="send-btn" title="Отправить">→</button>
+    </form>
+  </main>
+
+  <div id="settings-modal" class="modal hidden">
+    <form id="settings-form" class="modal-card">
+      <h2>Настройки API</h2>
+
+      <label>
+        Провайдер
+        <select id="api-provider"></select>
+      </label>
+
+      <div id="connection-mode-field" class="field-group">
+        <span class="field-label">Подключение</span>
+        <div class="mode-toggle">
+          <button type="button" id="mode-direct" class="mode-btn active" data-mode="direct">Напрямую</button>
+          <button type="button" id="mode-proxy" class="mode-btn" data-mode="proxy">Через прокси</button>
+        </div>
+      </div>
+
+      <label id="api-url-field">
+        <span id="api-url-label">API URL</span>
+        <input id="api-url" type="text" placeholder="https://your-proxy.example/v1/chat/completions">
+      </label>
+
+      <label>
+        API Key
+        <input id="api-key" type="password" placeholder="sk-...">
+      </label>
+
+      <label>
+        Модель
+        <div id="model-select-row" class="model-row">
+          <select id="api-model-select"></select>
+          <button type="button" id="refresh-models" class="btn-icon" title="Загрузить список моделей с API">↻</button>
+        </div>
+        <input id="api-model" type="text" placeholder="deepseek/deepseek-v4-pro">
+        <span id="models-status" class="field-hint"></span>
+      </label>
+
+      <span id="test-status" class="field-hint"></span>
+
+      <div class="modal-actions">
+        <button type="button" id="test-connection" class="btn-secondary btn-test">Проверить</button>
+        <button type="button" id="close-settings" class="btn-secondary">Закрыть</button>
+        <button type="submit" class="btn-primary">Сохранить</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
