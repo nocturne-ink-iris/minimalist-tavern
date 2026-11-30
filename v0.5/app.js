@@ -11,6 +11,17 @@ const messagesList = document.getElementById('messages'); // document: вся т
 const chatForm = document.getElementById('chat-form');
 const userInput = document.getElementById('user-input');
 
+const homeView = document.getElementById('home-view');
+const chatView = document.getElementById('chat-view');
+const homeChatsBtn = document.getElementById('home-chats-btn');
+const homeWorkspaceBtn = document.getElementById('home-workspace-btn');
+const workspaceModal = document.getElementById('workspace-modal');
+const closeWorkspaceBtn = document.getElementById('close-workspace-btn');
+const workspaceApiBtn = document.getElementById('workspace-api-btn');
+const workspacePresetsBtn = document.getElementById('workspace-presets-btn');
+const workspacePresetsPanel = document.getElementById('workspace-presets-panel');
+const backHomeBtn = document.getElementById('back-home-btn');
+
 const settingsBtn = document.getElementById('settings-btn');
 const settingsModal = document.getElementById('settings-modal');
 const settingsForm = document.getElementById('settings-form');
@@ -811,8 +822,20 @@ function switchApiMode(apiMode) {
   populateModels(defaultProvider, apiMode === 'text' ? '' : preset?.models[0], null, apiMode);
 }
 
-// Открытие и сохранение настроек
-settingsBtn.addEventListener('click', () => {
+// Переключение между гостевой страницей и экраном чата
+function showHome() {
+  chatView.classList.add('hidden');
+  homeView.classList.remove('hidden');
+}
+
+function showChat() {
+  homeView.classList.add('hidden');
+  chatView.classList.remove('hidden');
+  userInput.focus();
+}
+
+// Открытие окна настроек API (работает и с Home, и из Chats)
+function openSettingsModal() {
   const apiMode = settings.apiMode || 'chat';
   const provider = settings.provider || (apiMode === 'text' ? 'koboldcpp' : 'openrouter');
   const mode = settings.connectionMode || 'direct';
@@ -828,7 +851,32 @@ settingsBtn.addEventListener('click', () => {
   updateConnectionUI(apiProviderSelect.value, mode, apiMode);
   populateModels(apiProviderSelect.value, settings.model, null, apiMode);
   settingsModal.classList.remove('hidden');
+}
+
+// Открытие и закрытие Workspace поверх Home
+function openWorkspace() {
+  workspaceModal.classList.remove('hidden');
+}
+
+function closeWorkspace() {
+  workspaceModal.classList.add('hidden');
+}
+
+homeChatsBtn.addEventListener('click', showChat);
+homeWorkspaceBtn.addEventListener('click', openWorkspace);
+closeWorkspaceBtn.addEventListener('click', closeWorkspace);
+workspaceModal.addEventListener('click', (event) => {
+  if (event.target === workspaceModal) {
+    closeWorkspace();
+  }
 });
+workspaceApiBtn.addEventListener('click', openSettingsModal);
+workspacePresetsBtn.addEventListener('click', () => {
+  const isHidden = workspacePresetsPanel.classList.toggle('hidden');
+  workspacePresetsBtn.classList.toggle('active', !isHidden);
+});
+backHomeBtn.addEventListener('click', showHome);
+settingsBtn.addEventListener('click', openSettingsModal);
 
 apiModeChatBtn.addEventListener('click', () => switchApiMode('chat'));
 apiModeTextBtn.addEventListener('click', () => switchApiMode('text'));
