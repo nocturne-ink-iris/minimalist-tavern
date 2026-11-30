@@ -11,10 +11,23 @@ const messagesList = document.getElementById('messages'); // document: вся т
 const chatForm = document.getElementById('chat-form');
 const userInput = document.getElementById('user-input');
 
+const homeView = document.getElementById('home-view');
+const chatView = document.getElementById('chat-view');
+const homeChatsBtn = document.getElementById('home-chats-btn');
+const homeWorkspaceBtn = document.getElementById('home-workspace-btn');
+const workspaceModal = document.getElementById('workspace-modal');
+const closeWorkspaceBtn = document.getElementById('close-workspace-btn');
+const workspaceApiBtn = document.getElementById('workspace-api-btn');
+const workspacePresetsBtn = document.getElementById('workspace-presets-btn');
+const workspacePresetsPanel = document.getElementById('workspace-presets-panel');
+const backHomeBtn = document.getElementById('back-home-btn');
+
 const settingsBtn = document.getElementById('settings-btn');
 const settingsModal = document.getElementById('settings-modal');
 const settingsForm = document.getElementById('settings-form');
 const closeSettingsBtn = document.getElementById('close-settings');
+const apiModeChatBtn = document.getElementById('api-mode-chat');
+const apiModeTextBtn = document.getElementById('api-mode-text');
 const apiProviderSelect = document.getElementById('api-provider');
 const connectionModeField = document.getElementById('connection-mode-field');
 const modeDirectBtn = document.getElementById('mode-direct');
@@ -28,6 +41,8 @@ const apiModelSelect = document.getElementById('api-model-select');
 const refreshModelsBtn = document.getElementById('refresh-models');
 const apiModelInput = document.getElementById('api-model');
 const modelsStatus = document.getElementById('models-status');
+const promptTemplateField = document.getElementById('prompt-template-field');
+const promptTemplateSelect = document.getElementById('prompt-template');
 const apiStreamCheckbox = document.getElementById('api-stream');
 const testConnectionBtn = document.getElementById('test-connection');
 const testStatus = document.getElementById('test-status');
@@ -114,16 +129,96 @@ const PROVIDER_PRESETS = {
   }
 };
 
+// Готовые адреса локальных серверов для режима Text Completion (/v1/completions)
+const TEXT_PROVIDER_PRESETS = {
+  koboldcpp: {
+    label: 'KoboldCpp',
+    url: 'http://127.0.0.1:5001/v1/completions',
+    modelsUrl: 'http://127.0.0.1:5001/v1/models',
+    models: [],
+    placeholder: 'необязательно (текущая модель)'
+  },
+  llamacpp: {
+    label: 'llama.cpp (llama-server)',
+    url: 'http://127.0.0.1:8080/v1/completions',
+    modelsUrl: 'http://127.0.0.1:8080/v1/models',
+    models: [],
+    placeholder: 'необязательно (текущая модель)'
+  },
+  lmstudio: {
+    label: 'LM Studio',
+    url: 'http://127.0.0.1:1234/v1/completions',
+    modelsUrl: 'http://127.0.0.1:1234/v1/models',
+    models: [],
+    placeholder: 'id загруженной модели'
+  },
+  ollama: {
+    label: 'Ollama',
+    url: 'http://127.0.0.1:11434/v1/completions',
+    modelsUrl: 'http://127.0.0.1:11434/v1/models',
+    models: [],
+    placeholder: 'llama3.2:latest'
+  },
+  oobabooga: {
+    label: 'Oobabooga / TabbyAPI',
+    url: 'http://127.0.0.1:5000/v1/completions',
+    modelsUrl: 'http://127.0.0.1:5000/v1/models',
+    models: [],
+    placeholder: 'необязательно'
+  },
+  custom: {
+    label: 'Custom (/v1/completions)',
+    url: '',
+    modelsUrl: '',
+    models: [],
+    placeholder: 'id модели (необязательно)'
+  }
+};
+
+// Шаблоны склейки переписки в одну строку для Text Completion
+const PROMPT_TEMPLATES = {
+  plain: {
+    stop: ['\nUser:', '\nAssistant:'],
+    format: (msgs) => {
+      const lines = msgs.map((m) => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.text}`);
+      return `${lines.join('\n')}\nAssistant:`;
+    }
+  },
+  chatml: {
+    stop: ['<|im_end|>', '<|im_start|>'],
+    format: (msgs) => {
+      const blocks = msgs.map((m) => `<|im_start|>${m.role}\n${m.text}<|im_end|>`);
+      return `${blocks.join('\n')}\n<|im_start|>assistant\n`;
+    }
+  },
+  llama3: {
+    stop: ['<|eot_id|>', '<|start_header_id|>'],
+    format: (msgs) => {
+      const blocks = msgs.map((m) => `<|start_header_id|>${m.role}<|end_header_id|>\n\n${m.text}<|eot_id|>`);
+      return `${blocks.join('')}<|start_header_id|>assistant<|end_header_id|>\n\n`;
+    }
+  },
+  mistral: {
+    stop: ['</s>', '[INST]'],
+    format: (msgs) => msgs.map((m) => (
+      m.role === 'user' ? `[INST] ${m.text} [/INST]` : `${m.text}</s>`
+    )).join('')
+  }
+};
+
 // Настройки API по умолчанию (OpenRouter работает прямо из браузера)
 const DEFAULT_SETTINGS = {
+  apiMode: 'chat',
   provider: 'openrouter',
   connectionMode: 'direct',
   apiUrl: '',
   apiKey: '',
   model: PROVIDER_PRESETS.openrouter.models[0],
+  promptTemplate: 'plain',
   stream: true
 };
 
+let currentApiMode = 'chat';
 let currentMode = 'direct';
 
 function loadSettings() {
@@ -158,8 +253,11 @@ function renderMessages() {
   messagesList.scrollTop = messagesList.scrollHeight;
 }
 
-// Возвращает рабочий URL: официальный при «Напрямую» (или OpenRouter) или введённый при «Прокси» / Custom
+// Возвращает рабочий URL: официальный при «Напрямую» (или OpenRouter) или введённый при «Прокси» / Custom / Text Completion
 function getActiveUrl(cfg = settings) {
+  if (cfg.apiMode === 'text') {
+    return cfg.apiUrl || TEXT_PROVIDER_PRESETS[cfg.provider]?.url || '';
+  }
   if (cfg.provider === 'openrouter') {
     return PROVIDER_PRESETS.openrouter.url;
   }
@@ -169,10 +267,37 @@ function getActiveUrl(cfg = settings) {
   return PROVIDER_PRESETS[cfg.provider]?.url || cfg.apiUrl;
 }
 
-// Собирает URL, заголовки и тело запроса под выбранного провайдера
+// Собирает URL, заголовки и тело запроса под выбранный режим API и провайдера
 function buildRequest(cleanMessages, cfg = settings) {
   const activeUrl = getActiveUrl(cfg);
   const useStream = Boolean(cfg.stream);
+
+  // Режим Text Completion: склеиваем историю в один текст и шлём на /v1/completions
+  if (cfg.apiMode === 'text') {
+    const template = PROMPT_TEMPLATES[cfg.promptTemplate] || PROMPT_TEMPLATES.plain;
+    const headers = { 'Content-Type': 'application/json' };
+    if (cfg.apiKey.trim()) {
+      headers['Authorization'] = `Bearer ${cfg.apiKey}`;
+    }
+
+    const body = {
+      prompt: template.format(cleanMessages),
+      stream: useStream,
+      max_tokens: 512,
+      stop: template.stop
+    };
+    if (cfg.model.trim()) {
+      body.model = cfg.model.trim();
+    }
+
+    return {
+      url: normalizeUrl(activeUrl, '/completions'),
+      headers,
+      body,
+      extractReply: (data) => data.choices?.[0]?.text,
+      extractStreamDelta: (data) => data.choices?.[0]?.text
+    };
+  }
 
   if (cfg.provider === 'google' || cfg.provider === 'vertex') {
     const baseUrl = activeUrl.replace(/\/+$/, '');
@@ -333,8 +458,27 @@ async function readApiResponse(response, req, targetMsg, onUpdate = null) {
   return reply;
 }
 
+// Отправляет запрос на API через наш локальный сервер (/api/proxy), если сайт открыт по http(s),
+// либо напрямую из браузера, если файл открыт с диска (file://)
+function apiFetch(url, { method = 'GET', headers = {}, body } = {}) {
+  const isLocalServer = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+  if (!isLocalServer) {
+    const directOptions = { method, headers };
+    if (body !== undefined && method !== 'GET' && method !== 'HEAD') {
+      directOptions.body = typeof body === 'string' ? body : JSON.stringify(body);
+    }
+    return fetch(url, directOptions);
+  }
+
+  return fetch('/api/proxy', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url, method, headers, body })
+  });
+}
+
 async function askAI() {
-  if (settings.provider !== 'custom' && !settings.apiKey.trim()) {
+  if (settings.apiMode !== 'text' && settings.provider !== 'custom' && !settings.apiKey.trim()) {
     messages.push({ role: 'error', text: 'Сначала впиши API Key в настройках («⚙ Настройки» в правом верхнем углу).' });
     renderMessages();
     return;
@@ -350,10 +494,10 @@ async function askAI() {
 
   try {
     const req = buildRequest(cleanMessages);
-    const response = await fetch(req.url, {
+    const response = await apiFetch(req.url, {
       method: 'POST',
       headers: req.headers,
-      body: JSON.stringify(req.body)
+      body: req.body
     });
 
     await readApiResponse(response, req, pendingMsg, renderMessages);
@@ -397,14 +541,36 @@ userInput.addEventListener('input', () => {
   userInput.style.height = userInput.scrollHeight + 'px';
 });
 
+// Возвращает набор пресетов под выбранный режим API
+function getPresetsForMode(apiMode = currentApiMode) {
+  return apiMode === 'text' ? TEXT_PROVIDER_PRESETS : PROVIDER_PRESETS;
+}
+
 // Заполняет выпадающий список моделей под выбранного провайдера
-function populateModels(provider, selectedModel, customList = null) {
-  const preset = PROVIDER_PRESETS[provider] || PROVIDER_PRESETS.custom;
+function populateModels(provider, selectedModel, customList = null, apiMode = currentApiMode) {
+  const presets = getPresetsForMode(apiMode);
+  const preset = presets[provider] || presets.custom;
   apiModelInput.placeholder = preset.placeholder;
   modelsStatus.textContent = '';
 
-  // Для Custom — только ручной ввод
-  if (provider === 'custom') {
+  // В режиме Text Completion или для Custom при отсутствии загруженного списка — ручной ввод
+  // (но если это локалка с кнопкой ↻, оставляем её доступной через select)
+  if (apiMode === 'text') {
+    const list = customList || [];
+    if (list.length === 0) {
+      modelSelectRow.classList.remove('hidden');
+      apiModelSelect.innerHTML = '';
+      const manualOption = document.createElement('option');
+      manualOption.value = '__manual__';
+      manualOption.textContent = 'Ввести вручную (или нажмите ↻)...';
+      apiModelSelect.appendChild(manualOption);
+      apiModelSelect.value = '__manual__';
+      apiModelInput.classList.remove('hidden');
+      apiModelInput.required = false;
+      apiModelInput.value = selectedModel || '';
+      return;
+    }
+  } else if (provider === 'custom') {
     modelSelectRow.classList.add('hidden');
     apiModelInput.classList.remove('hidden');
     apiModelInput.required = true;
@@ -433,11 +599,11 @@ function populateModels(provider, selectedModel, customList = null) {
     apiModelInput.classList.add('hidden');
     apiModelInput.required = false;
     apiModelInput.value = selectedModel;
-  } else if (selectedModel) {
+  } else if (selectedModel || apiMode === 'text') {
     apiModelSelect.value = '__manual__';
     apiModelInput.classList.remove('hidden');
-    apiModelInput.required = true;
-    apiModelInput.value = selectedModel;
+    apiModelInput.required = apiMode !== 'text';
+    apiModelInput.value = selectedModel || '';
   } else {
     apiModelSelect.value = list[0];
     apiModelInput.classList.add('hidden');
@@ -449,11 +615,26 @@ function populateModels(provider, selectedModel, customList = null) {
 // Загружает актуальный список моделей с сервера провайдера
 async function fetchModels() {
   const provider = apiProviderSelect.value;
-  const preset = PROVIDER_PRESETS[provider];
+  const preset = getPresetsForMode(currentApiMode)[provider];
   const apiKey = apiKeyInput.value.trim();
 
-  if (!preset || !preset.modelsUrl) return;
-  if (provider !== 'openrouter' && !apiKey) {
+  let url = preset?.modelsUrl || '';
+  if (currentApiMode === 'text') {
+    const rawUrl = apiUrlInput.value.trim().replace(/\/+$/, '');
+    if (rawUrl.endsWith('/completions')) {
+      url = rawUrl.replace(/\/completions$/, '/models');
+    } else if (rawUrl.endsWith('/v1')) {
+      url = `${rawUrl}/models`;
+    } else if (rawUrl) {
+      url = `${rawUrl}/v1/models`;
+    }
+  }
+
+  if (!url) {
+    modelsStatus.textContent = 'Сначала впиши API URL.';
+    return;
+  }
+  if (currentApiMode !== 'text' && provider !== 'openrouter' && !apiKey) {
     modelsStatus.textContent = 'Сначала впиши API Key, чтобы загрузить список моделей.';
     return;
   }
@@ -461,12 +642,11 @@ async function fetchModels() {
   modelsStatus.textContent = 'Загружаю список моделей...';
 
   try {
-    let url = preset.modelsUrl;
     const headers = {};
 
-    if (provider === 'google') {
-      url = `${preset.modelsUrl}?key=${apiKey}`;
-    } else if (provider === 'anthropic') {
+    if (currentApiMode !== 'text' && provider === 'google') {
+      url = `${url}?key=${apiKey}`;
+    } else if (currentApiMode !== 'text' && provider === 'anthropic') {
       headers['x-api-key'] = apiKey;
       headers['anthropic-version'] = '2023-06-01';
       headers['anthropic-dangerous-direct-browser-access'] = 'true';
@@ -474,7 +654,7 @@ async function fetchModels() {
       headers['Authorization'] = `Bearer ${apiKey}`;
     }
 
-    const response = await fetch(url, { headers });
+    const response = await apiFetch(url, { method: 'GET', headers });
     const data = await response.json();
 
     if (!response.ok) {
@@ -482,7 +662,7 @@ async function fetchModels() {
     }
 
     let modelIds = [];
-    if (provider === 'google') {
+    if (currentApiMode !== 'text' && provider === 'google') {
       modelIds = (data.models || []).map((m) => m.name.replace(/^models\//, ''));
     } else {
       modelIds = (data.data || []).map((m) => m.id);
@@ -493,18 +673,36 @@ async function fetchModels() {
     }
 
     modelIds.sort();
-    populateModels(provider, apiModelInput.value.trim(), modelIds);
+    populateModels(provider, apiModelInput.value.trim(), modelIds, currentApiMode);
     modelsStatus.textContent = `Загружено моделей: ${modelIds.length}`;
   } catch (err) {
     modelsStatus.textContent = `Не удалось загрузить: ${err.message}`;
   }
 }
 
-// Переключает отображение режимов «Напрямую» / «Через прокси» и поля URL
-function updateConnectionUI(provider, mode) {
+// Переключает отображение режимов «Напрямую» / «Через прокси», поля URL и шаблона промпта
+function updateConnectionUI(provider, mode, apiMode = currentApiMode) {
+  currentApiMode = apiMode;
   currentMode = mode;
+
+  apiModeChatBtn.classList.toggle('active', apiMode === 'chat');
+  apiModeTextBtn.classList.toggle('active', apiMode === 'text');
   modeDirectBtn.classList.toggle('active', mode === 'direct');
   modeProxyBtn.classList.toggle('active', mode === 'proxy');
+
+  if (apiMode === 'text') {
+    connectionModeField.classList.add('hidden');
+    apiUrlField.classList.remove('hidden');
+    apiUrlLabel.textContent = 'API URL';
+    apiUrlInput.placeholder = 'http://127.0.0.1:5001/v1/completions';
+    apiUrlInput.required = true;
+    apiKeyInput.placeholder = 'необязательно для локалок';
+    promptTemplateField.classList.remove('hidden');
+    return;
+  }
+
+  apiKeyInput.placeholder = 'sk-...';
+  promptTemplateField.classList.add('hidden');
 
   if (provider === 'custom') {
     connectionModeField.classList.add('hidden');
@@ -537,21 +735,24 @@ function updateConnectionUI(provider, mode) {
 
 // Собирает текущие значения из формы настроек (ещё до нажатия «Сохранить»)
 function getFormSettings() {
+  const apiMode = currentApiMode;
   const provider = apiProviderSelect.value;
   const model = (provider === 'custom' || apiModelSelect.value === '__manual__')
     ? apiModelInput.value.trim()
     : apiModelSelect.value;
 
-  const connectionMode = provider === 'custom'
+  const connectionMode = (apiMode === 'text' || provider === 'custom')
     ? 'proxy'
     : (provider === 'openrouter' ? 'direct' : currentMode);
 
   return {
+    apiMode,
     provider,
     connectionMode,
     apiUrl: apiUrlInput.value.trim(),
     apiKey: apiKeyInput.value.trim(),
     model,
+    promptTemplate: promptTemplateSelect.value || 'plain',
     stream: apiStreamCheckbox.checked
   };
 }
@@ -560,17 +761,17 @@ function getFormSettings() {
 async function testConnection() {
   const cfg = getFormSettings();
 
-  if (cfg.provider !== 'custom' && !cfg.apiKey) {
+  if (cfg.apiMode !== 'text' && cfg.provider !== 'custom' && !cfg.apiKey) {
     testStatus.className = 'field-hint error';
     testStatus.textContent = 'Сначала впиши API Key.';
     return;
   }
-  if ((cfg.provider === 'custom' || cfg.connectionMode === 'proxy') && !cfg.apiUrl) {
+  if ((cfg.apiMode === 'text' || cfg.provider === 'custom' || cfg.connectionMode === 'proxy') && !cfg.apiUrl) {
     testStatus.className = 'field-hint error';
     testStatus.textContent = 'Сначала впиши URL.';
     return;
   }
-  if (!cfg.model) {
+  if (cfg.apiMode !== 'text' && !cfg.model) {
     testStatus.className = 'field-hint error';
     testStatus.textContent = 'Сначала выбери или впиши модель.';
     return;
@@ -583,10 +784,10 @@ async function testConnection() {
   const startedAt = performance.now();
   try {
     const req = buildRequest([{ role: 'user', text: 'Ответь одним словом: ОК' }], cfg);
-    const response = await fetch(req.url, {
+    const response = await apiFetch(req.url, {
       method: 'POST',
       headers: req.headers,
-      body: JSON.stringify(req.body)
+      body: req.body
     });
 
     const tempMsg = { text: '' };
@@ -606,38 +807,105 @@ async function testConnection() {
   }
 }
 
-// Открытие и сохранение настроек
-settingsBtn.addEventListener('click', () => {
-  const provider = settings.provider || 'openrouter';
+// Переключает режим API (Chat / Text Completion) в окне настроек
+function switchApiMode(apiMode) {
+  if (currentApiMode === apiMode) return;
+  currentApiMode = apiMode;
+  populateProviders(apiMode);
+
+  const defaultProvider = apiMode === 'text' ? 'koboldcpp' : 'openrouter';
+  const preset = getPresetsForMode(apiMode)[defaultProvider];
+  apiProviderSelect.value = defaultProvider;
+  apiUrlInput.value = apiMode === 'text' ? (preset?.url || '') : '';
+
+  updateConnectionUI(defaultProvider, currentMode, apiMode);
+  populateModels(defaultProvider, apiMode === 'text' ? '' : preset?.models[0], null, apiMode);
+}
+
+// Переключение между гостевой страницей и экраном чата
+function showHome() {
+  chatView.classList.add('hidden');
+  homeView.classList.remove('hidden');
+}
+
+function showChat() {
+  homeView.classList.add('hidden');
+  chatView.classList.remove('hidden');
+  userInput.focus();
+}
+
+// Открытие окна настроек API (работает и с Home, и из Chats)
+function openSettingsModal() {
+  const apiMode = settings.apiMode || 'chat';
+  const provider = settings.provider || (apiMode === 'text' ? 'koboldcpp' : 'openrouter');
   const mode = settings.connectionMode || 'direct';
-  apiProviderSelect.value = provider;
-  apiUrlInput.value = settings.apiUrl || '';
+
+  currentApiMode = apiMode;
+  populateProviders(apiMode);
+  apiProviderSelect.value = getPresetsForMode(apiMode)[provider] ? provider : 'custom';
+  apiUrlInput.value = settings.apiUrl || (apiMode === 'text' ? (TEXT_PROVIDER_PRESETS[provider]?.url || '') : '');
   apiKeyInput.value = settings.apiKey;
+  promptTemplateSelect.value = settings.promptTemplate || 'plain';
   testStatus.textContent = '';
   testStatus.className = 'field-hint';
-  updateConnectionUI(provider, mode);
-  populateModels(provider, settings.model);
+  updateConnectionUI(apiProviderSelect.value, mode, apiMode);
+  populateModels(apiProviderSelect.value, settings.model, null, apiMode);
   settingsModal.classList.remove('hidden');
+}
+
+// Открытие и закрытие Workspace поверх Home
+function openWorkspace() {
+  workspaceModal.classList.remove('hidden');
+}
+
+function closeWorkspace() {
+  workspaceModal.classList.add('hidden');
+}
+
+homeChatsBtn.addEventListener('click', showChat);
+homeWorkspaceBtn.addEventListener('click', openWorkspace);
+closeWorkspaceBtn.addEventListener('click', closeWorkspace);
+workspaceModal.addEventListener('click', (event) => {
+  if (event.target === workspaceModal) {
+    closeWorkspace();
+  }
 });
+workspaceApiBtn.addEventListener('click', openSettingsModal);
+workspacePresetsBtn.addEventListener('click', () => {
+  const isHidden = workspacePresetsPanel.classList.toggle('hidden');
+  workspacePresetsBtn.classList.toggle('active', !isHidden);
+});
+backHomeBtn.addEventListener('click', showHome);
+settingsBtn.addEventListener('click', openSettingsModal);
+
+apiModeChatBtn.addEventListener('click', () => switchApiMode('chat'));
+apiModeTextBtn.addEventListener('click', () => switchApiMode('text'));
 
 modeDirectBtn.addEventListener('click', () => {
-  updateConnectionUI(apiProviderSelect.value, 'direct');
+  updateConnectionUI(apiProviderSelect.value, 'direct', currentApiMode);
 });
 
 modeProxyBtn.addEventListener('click', () => {
-  updateConnectionUI(apiProviderSelect.value, 'proxy');
+  updateConnectionUI(apiProviderSelect.value, 'proxy', currentApiMode);
   apiUrlInput.focus();
 });
 
-// При смене провайдера обновляем режим подключения и список моделей
+// При смене провайдера обновляем режим подключения, URL (для Text Completion) и список моделей
 apiProviderSelect.addEventListener('change', () => {
   const provider = apiProviderSelect.value;
-  const preset = PROVIDER_PRESETS[provider];
-  updateConnectionUI(provider, currentMode);
-  if (preset && provider !== 'custom') {
-    populateModels(provider, preset.models[0]);
+  const preset = getPresetsForMode(currentApiMode)[provider];
+
+  if (currentApiMode === 'text') {
+    apiUrlInput.value = preset?.url || '';
+  }
+
+  updateConnectionUI(provider, currentMode, currentApiMode);
+  if (currentApiMode === 'text') {
+    populateModels(provider, '', null, 'text');
+  } else if (preset && provider !== 'custom') {
+    populateModels(provider, preset.models[0], null, 'chat');
   } else {
-    populateModels('custom', '');
+    populateModels('custom', '', null, 'chat');
   }
 });
 
@@ -645,7 +913,7 @@ apiProviderSelect.addEventListener('change', () => {
 apiModelSelect.addEventListener('change', () => {
   if (apiModelSelect.value === '__manual__') {
     apiModelInput.classList.remove('hidden');
-    apiModelInput.required = true;
+    apiModelInput.required = currentApiMode !== 'text';
     apiModelInput.value = '';
     apiModelInput.focus();
   } else {
@@ -675,10 +943,11 @@ settingsForm.addEventListener('submit', (event) => {
   settingsModal.classList.add('hidden');
 });
 
-// Заполняет список провайдеров в интерфейсе автоматически из PROVIDER_PRESETS
-function populateProviders() {
+// Заполняет список провайдеров в интерфейсе автоматически из выбранного набора пресетов
+function populateProviders(apiMode = currentApiMode) {
+  const presets = getPresetsForMode(apiMode);
   apiProviderSelect.innerHTML = '';
-  for (const [key, preset] of Object.entries(PROVIDER_PRESETS)) {
+  for (const [key, preset] of Object.entries(presets)) {
     const option = document.createElement('option');
     option.value = key;
     option.textContent = preset.label || key;
