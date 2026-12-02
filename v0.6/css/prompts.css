@@ -1,0 +1,144 @@
+.prompts-body {
+  padding: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.prompts-window.fullscreen .prompts-body {
+  padding: 20px;
+}
+
+.prompts-layout {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.prompts-window.fullscreen .prompts-layout {
+  display: grid;
+  grid-template-columns: minmax(380px, 40%) 1fr;
+  gap: 20px;
+}
+
+.prompts-panel {
+  background-color: rgba(255, 255, 255, 0.04);
+  border: 1px solid #3c3c45;
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.prompts-list-panel {
+  flex: 1;
+}
+
+.prompts-detail-panel {
+  display: none;
+  overflow-y: auto;
+}
+
+.prompts-window.fullscreen .prompts-detail-panel {
+  display: flex;
+}
+
+.prompts-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.prompts-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background-color: #3a3a42;
+  border: 1px solid #4a4a52;
+  border-radius: 999px;
+  padding: 6px 12px;
+  color: #d6d6dc;
+  font-family: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.prompts-header-btn {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.prompts-action-btn:hover {
+  background-color: #464650;
+  border-color: #5e5e68;
+  color: #ffffff;
+}
+
+.prompts-action-btn svg {
+  flex-shrink: 0;
+}
+
+.prompts-quick-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+  flex-shrink: 0;
+}
+
+.prompts-quick-label-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.prompts-quick-pick-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.prompts-quick-select {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  max-width: 340px;
+  height: 32px;
+  font-size: 13px;
+}
+
+.prompts-quick-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.prompts-quick-btn {
+  width: 32px;
+  height: 32px;
+}
+
+.prompts-quick-btn.danger.confirming {
+  width: auto;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.prompts-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
