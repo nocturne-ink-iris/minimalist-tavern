@@ -52,6 +52,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
+  padding-left: 26px;
   flex-shrink: 0;
 }
 
@@ -97,13 +98,14 @@
 .prompts-quick-label-row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .prompts-quick-pick-row {
   display: flex;
   align-items: center;
   gap: 8px;
+  padding-left: 26px;
 }
 
 .prompts-quick-select {
@@ -137,8 +139,62 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  margin-top: 12px;
+  margin-top: 24px;
+  padding-right: 4px;
   display: flex;
   flex-direction: column;
+  gap: 20px;
+}
+
+.prompt-item-row {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 340px) auto;
+  align-items: center;
   gap: 8px;
+  flex-shrink: 0;
+}
+
+.prompt-item-row .help-btn {
+  grid-column: 1;
+}
+
+.prompt-row-actions {
+  grid-column: 3;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.prompt-row-btn {
+  width: 32px;
+  height: 32px;
+}
+
+.prompt-row-btn.danger.confirming {
+  width: auto;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.prompt-item-btn {
+  grid-column: 2;
+  width: 100%;
+  padding: 11px 16px;
+  background-color: #565662;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 10px;
+  color: #f4f4f8;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.prompt-item-btn:hover {
+  background-color: #646472;
+  border-color: rgba(255, 255, 255, 0.44);
+  color: #ffffff;
 }

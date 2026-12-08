@@ -1,0 +1,5 @@
+# Python/Jupyter окружение, которое VS Code создаёт сам
+.conda/
+environment.yml
+b5bf2e54cb654f7b/
+*.ipynb_checkpoints/

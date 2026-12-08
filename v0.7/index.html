@@ -382,11 +382,6 @@
                     <line x1="5" y1="12" x2="19" y2="12"></line>
                   </svg>
                 </button>
-                <button type="button" id="prompt-quick-remove-btn" class="preset-icon-btn prompts-quick-btn" title="Убрать из текущего пресета">
-                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                  </svg>
-                </button>
                 <button type="button" id="prompt-quick-delete-btn" class="preset-icon-btn danger prompts-quick-btn" title="Удалить промпт">
                   <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -397,7 +392,82 @@
             </div>
           </div>
 
-          <div id="prompts-list" class="prompts-list"></div>
+          <div id="prompts-list" class="prompts-list">
+            <div class="prompt-item-row">
+              <button type="button" class="prompt-item-btn" data-prompt-id="main">Основной промпт</button>
+              <div class="prompt-row-actions">
+                <button type="button" class="preset-icon-btn prompt-row-btn" data-prompt-action="edit" title="Редактировать">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="prompt-item-row">
+              <button type="button" class="prompt-item-btn" data-prompt-id="auxiliary">Вспомогательный промпт</button>
+              <div class="prompt-row-actions">
+                <button type="button" class="preset-icon-btn prompt-row-btn" data-prompt-action="edit" title="Редактировать">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="prompt-item-row">
+              <button type="button" class="prompt-item-btn" data-prompt-id="post-history">Инструкции после истории</button>
+              <div class="prompt-row-actions">
+                <button type="button" class="preset-icon-btn prompt-row-btn" data-prompt-action="edit" title="Редактировать">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="prompt-item-row">
+              <button type="button" class="help-btn" data-help="prompt-impersonation" title="Что это такое?">?</button>
+              <button type="button" class="prompt-item-btn" data-prompt-id="impersonation">Промпт для перевоплощения</button>
+              <div class="prompt-row-actions">
+                <button type="button" class="preset-icon-btn prompt-row-btn" data-prompt-action="edit" title="Редактировать">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="prompt-item-row">
+              <button type="button" class="help-btn" data-help="prompt-world-info-before" title="Что это такое?">?</button>
+              <button type="button" class="prompt-item-btn" data-prompt-id="world-info-before">Информация о мире (до)</button>
+            </div>
+            <div class="prompt-item-row">
+              <button type="button" class="prompt-item-btn" data-prompt-id="persona-description">Описание персоны</button>
+            </div>
+            <div class="prompt-item-row">
+              <button type="button" class="help-btn" data-help="prompt-char-description" title="Что это такое?">?</button>
+              <button type="button" class="prompt-item-btn" data-prompt-id="char-description">Описание персонажа</button>
+            </div>
+            <div class="prompt-item-row">
+              <button type="button" class="help-btn" data-help="prompt-char-personality" title="Что это такое?">?</button>
+              <button type="button" class="prompt-item-btn" data-prompt-id="char-personality">Личность персонажа</button>
+            </div>
+            <div class="prompt-item-row">
+              <button type="button" class="prompt-item-btn" data-prompt-id="scenario">Сценарий</button>
+            </div>
+            <div class="prompt-item-row">
+              <button type="button" class="help-btn" data-help="prompt-world-info-after" title="Что это такое?">?</button>
+              <button type="button" class="prompt-item-btn" data-prompt-id="world-info-after">Информация о мире (после)</button>
+            </div>
+            <div class="prompt-item-row">
+              <button type="button" class="help-btn" data-help="prompt-dialogue-examples" title="Что это такое?">?</button>
+              <button type="button" class="prompt-item-btn" data-prompt-id="dialogue-examples">Примеры реплик</button>
+            </div>
+            <div class="prompt-item-row">
+              <button type="button" class="prompt-item-btn" data-prompt-id="chat-history">История чата</button>
+            </div>
+          </div>
         </section>
 
         <section id="prompts-detail-panel" class="prompts-panel prompts-detail-panel"></section>

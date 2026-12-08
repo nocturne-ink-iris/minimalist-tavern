@@ -21,6 +21,8 @@ const reasoningEffortSelect = document.getElementById('reasoning-effort-select')
 const samplingInputs = document.querySelectorAll('[data-sampling]');
 const promptQuickSelect = document.getElementById('prompt-quick-select');
 const promptQuickDeleteBtn = document.getElementById('prompt-quick-delete-btn');
+const promptsList = document.getElementById('prompts-list');
+const promptsDetailPanel = document.getElementById('prompt-detail-panel');
 
 const DEFAULT_ENDPOINT_CONTEXT_LIMIT = 131072;
 
@@ -182,6 +184,52 @@ function handlePromptQuickDelete() {
   resetPromptDeleteConfirm();
 }
 
+let activeRowDeleteBtn = null;
+let activeRowDeleteIconHtml = '';
+let activeRowDeleteTimer = null;
+
+function resetRowDeleteConfirm() {
+  if (activeRowDeleteTimer) {
+    clearTimeout(activeRowDeleteTimer);
+    activeRowDeleteTimer = null;
+  }
+  if (activeRowDeleteBtn) {
+    activeRowDeleteBtn.classList.remove('confirming');
+    activeRowDeleteBtn.innerHTML = activeRowDeleteIconHtml;
+    activeRowDeleteBtn.title = 'Удалить промпт навсегда';
+    activeRowDeleteBtn = null;
+    activeRowDeleteIconHtml = '';
+  }
+}
+
+function handlePromptRowDelete(deleteBtn) {
+  if (activeRowDeleteBtn === deleteBtn && deleteBtn.classList.contains('confirming')) {
+    // Второй клик — подтверждено (реальное удаление подключим вместе с данными промптов)
+    resetRowDeleteConfirm();
+    return;
+  }
+
+  resetRowDeleteConfirm();
+  activeRowDeleteBtn = deleteBtn;
+  activeRowDeleteIconHtml = deleteBtn.innerHTML;
+  deleteBtn.classList.add('confirming');
+  deleteBtn.textContent = 'Удалить?';
+  deleteBtn.title = 'Нажми ещё раз для удаления';
+  activeRowDeleteTimer = setTimeout(resetRowDeleteConfirm, 3000);
+}
+
+function openPromptEditor(editBtn) {
+  const row = editBtn.closest('.prompt-item-row') 
+  const titleBtn = row?.querySelector('.prompt-item-btn');
+  if (!titleBtn) return;
+
+  const heading = document.createElement('h2');
+  heading.className = 'prompt-detail-title';
+  heading.textContent = titleBtn.textContent.trim();
+
+  promptsDetailPanel.replaceChildren(heading);
+}
+
 function handlePresetDelete() {
   const activePreset = presetsState.items.find((p) => p.id === presetsState.activeId);
   if (!activePreset) return;
@@ -297,6 +345,19 @@ export function initPresets() {
   presetDeleteBtn.addEventListener('click', handlePresetDelete);
   promptQuickDeleteBtn.addEventListener('click', handlePromptQuickDelete);
   promptQuickSelect.addEventListener('change', resetPromptDeleteConfirm);
+  
+  promptsList.addEventListener('click', (event) => {
+    const deleteBtn = event.target.closest('[data-prompt-action="delete"]');
+    if (deleteBtn) {
+      handlePromptRowDelete(deleteBtn);
+      return;
+    }
+
+    const editBtn = event.target.closest('[data-prompt-action="edit"]');
+    if (editBtn) {
+      openPromptEditor(editBtn)
+    }
+  });
 
   presetGroupBtn.addEventListener('click', openGroupsModal);
   closePresetGroupsBtn.addEventListener('click', closeGroupsModal);
