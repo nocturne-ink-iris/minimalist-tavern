@@ -1,3 +1,5 @@
+import { t } from '../i18n.js';
+
 const presetPromptsBtn = document.getElementById('preset-prompts-btn');
 const presetSamplingBtn = document.getElementById('preset-sampling-btn');
 const promptsWindow = document.getElementById('prompts-window');
@@ -66,11 +68,11 @@ function setupFloatingWindow(win, triggerBtn, getDefaultPosition) {
     if (!fullscreenBtn) return;
     win.classList.toggle('fullscreen', enabled);
     fullscreenBtn.innerHTML = enabled ? COLLAPSE_ICON_SVG : EXPAND_ICON_SVG;
-    fullscreenBtn.title = enabled ? 'Обычный размер' : 'На весь экран';
+    fullscreenBtn.title = enabled ? t('floatingWindow.exitFullscreen') : t('floatingWindow.fullscreen');
     if (enabled) {
       win.classList.remove('minimized');
       minBtn.textContent = '−';
-      minBtn.title = 'Свернуть';
+      minBtn.title = t('floatingWindow.minimize');
       bringToFront(win);
     }
   }
@@ -80,7 +82,7 @@ function setupFloatingWindow(win, triggerBtn, getDefaultPosition) {
     win.classList.remove('hidden');
     win.classList.remove('minimized');
     minBtn.textContent = '−';
-    minBtn.title = 'Свернуть';
+    minBtn.title = t('floatingWindow.minimize');
 
     if (wasHidden && !hasBeenPositioned) {
       const pos = getDefaultPosition(win);
@@ -106,7 +108,7 @@ function setupFloatingWindow(win, triggerBtn, getDefaultPosition) {
     }
     const isMinimized = win.classList.toggle('minimized');
     minBtn.textContent = isMinimized ? '+' : '−';
-    minBtn.title = isMinimized ? 'Развернуть' : 'Свернуть';
+    minBtn.title = isMinimized ? t('floatingWindow.expand') : t('floatingWindow.minimize');
     updateBackdrop();
   });
 
@@ -124,7 +126,7 @@ function setupFloatingWindow(win, triggerBtn, getDefaultPosition) {
     win.classList.add('hidden');
     win.classList.remove('minimized');
     minBtn.textContent = '−';
-    minBtn.title = 'Свернуть';
+    minBtn.title = t('floatingWindow.minimize');
     updateBackdrop();
   });
 

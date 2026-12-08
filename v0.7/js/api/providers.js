@@ -72,11 +72,13 @@ export const PROVIDER_PRESETS = {
     placeholder: 'gemini-4-argon'
   },
   custom: {
-    label: 'Custom (OpenAI-совместимый)',
+    label: 'Custom (OpenAI-compatible)',
+    labelKey: 'apiSettings.providers.customChat',
     url: '',
     modelsUrl: '',
     models: [],
-    placeholder: 'id модели'
+    placeholder: 'model ID',
+    placeholderKey: 'apiSettings.placeholders.modelId'
   }
 };
 
@@ -87,21 +89,24 @@ export const TEXT_PROVIDER_PRESETS = {
     url: 'http://127.0.0.1:5001/v1/completions',
     modelsUrl: 'http://127.0.0.1:5001/v1/models',
     models: [],
-    placeholder: 'необязательно (текущая модель)'
+    placeholder: 'optional (current model)',
+    placeholderKey: 'apiSettings.placeholders.optionalCurrent'
   },
   llamacpp: {
     label: 'llama.cpp (llama-server)',
     url: 'http://127.0.0.1:8080/v1/completions',
     modelsUrl: 'http://127.0.0.1:8080/v1/models',
     models: [],
-    placeholder: 'необязательно (текущая модель)'
+    placeholder: 'optional (current model)',
+    placeholderKey: 'apiSettings.placeholders.optionalCurrent'
   },
   lmstudio: {
     label: 'LM Studio',
     url: 'http://127.0.0.1:1234/v1/completions',
     modelsUrl: 'http://127.0.0.1:1234/v1/models',
     models: [],
-    placeholder: 'id загруженной модели'
+    placeholder: 'loaded model ID',
+    placeholderKey: 'apiSettings.placeholders.loadedModelId'
   },
   ollama: {
     label: 'Ollama',
@@ -115,14 +120,16 @@ export const TEXT_PROVIDER_PRESETS = {
     url: 'http://127.0.0.1:5000/v1/completions',
     modelsUrl: 'http://127.0.0.1:5000/v1/models',
     models: [],
-    placeholder: 'необязательно'
+    placeholder: 'optional',
+    placeholderKey: 'apiSettings.placeholders.optional'
   },
   custom: {
     label: 'Custom (/v1/completions)',
     url: '',
     modelsUrl: '',
     models: [],
-    placeholder: 'id модели (необязательно)'
+    placeholder: 'model ID (optional)',
+    placeholderKey: 'apiSettings.placeholders.modelIdOptional'
   }
 };
 

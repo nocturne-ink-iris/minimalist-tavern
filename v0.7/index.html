@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,6 +12,7 @@
   <link rel="stylesheet" href="css/prompts.css">
   <link rel="stylesheet" href="css/chat.css">
 </head>
+
 <body>
   <!-- Гостевая страница (показывается при открытии) -->
   <section id="home-view" class="home-view">
@@ -27,44 +29,55 @@
   <!-- Рабочая область Workspace (открывается поверх Home с блюром) -->
   <div id="workspace-modal" class="workspace-modal hidden">
     <div class="workspace-card">
-      <button type="button" id="close-workspace-btn" class="workspace-close" title="Закрыть">×</button>
-      <div class="workspace-title">Workspace</div>
+      <button type="button" id="close-workspace-btn" class="workspace-close" title="Close"
+        data-i18n-title="common.close">×</button>
+      <div class="workspace-title" data-i18n="workspace.title">Workspace</div>
 
       <div class="workspace-actions">
         <span class="btn-with-help">
-          <button type="button" id="workspace-api-btn" class="workspace-btn">API connections</button>
-          <button type="button" class="help-btn" data-help="api-connections" title="Что это такое?">?</button>
+          <button type="button" id="workspace-api-btn" class="workspace-btn" data-i18n="workspace.apiConnections">API
+            connections</button>
+          <button type="button" class="help-btn" data-help="api-connections" title="What is this?"
+            data-i18n-title="common.whatIsThis">?</button>
         </span>
         <span class="btn-with-help">
-          <button type="button" id="workspace-presets-btn" class="workspace-btn">Presets</button>
-          <button type="button" class="help-btn" data-help="presets" title="Что это такое?">?</button>
+          <button type="button" id="workspace-presets-btn" class="workspace-btn"
+            data-i18n="workspace.presets">Presets</button>
+          <button type="button" class="help-btn" data-help="presets" title="What is this?"
+            data-i18n-title="common.whatIsThis">?</button>
         </span>
       </div>
 
       <!-- Секция пресетов (показывается при нажатии на Presets) -->
       <div id="workspace-presets-panel" class="workspace-presets hidden">
         <div class="presets-toolbar">
-          <select id="preset-select" class="preset-select" title="Текущий пресет">
+          <select id="preset-select" class="preset-select" title="Current preset" data-i18n-title="presets.selectTitle">
             <option value="default">Default</option>
           </select>
 
           <div class="presets-icons">
-            <button type="button" id="preset-import-btn" class="preset-icon-btn" title="Импорт пресета">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <button type="button" id="preset-import-btn" class="preset-icon-btn" title="Import preset"
+              data-i18n-title="presets.importTitle">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 3v12"></path>
                 <path d="M7 10l5 5 5-5"></path>
                 <path d="M5 20h14"></path>
               </svg>
             </button>
-            <button type="button" id="preset-export-btn" class="preset-icon-btn" title="Экспорт пресета">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <button type="button" id="preset-export-btn" class="preset-icon-btn" title="Export preset"
+              data-i18n-title="presets.exportTitle">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 15V3"></path>
                 <path d="M7 8l5-5 5 5"></path>
                 <path d="M5 20h14"></path>
               </svg>
             </button>
-            <button type="button" id="preset-delete-btn" class="preset-icon-btn danger" title="Удалить пресет">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <button type="button" id="preset-delete-btn" class="preset-icon-btn danger" title="Delete preset"
+              data-i18n-title="presets.deleteTitle">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 6h18"></path>
                 <path d="M8 6V4h8v2"></path>
                 <path d="M6 6l1 14h10l1-14"></path>
@@ -76,40 +89,50 @@
         </div>
 
         <div class="presets-subactions">
-          <button type="button" id="preset-save-btn" class="preset-sub-btn" title="Сохранить пресет">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <button type="button" id="preset-save-btn" class="preset-sub-btn" title="Save preset"
+            data-i18n-title="presets.saveTitle">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
               <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
               <polyline points="17 21 17 13 7 13 7 21"></polyline>
               <polyline points="7 3 7 8 15 8"></polyline>
             </svg>
-            <span>Сохранить</span>
+            <span data-i18n="presets.save">Save</span>
           </button>
-          <button type="button" id="preset-rename-btn" class="preset-sub-btn" title="Переименовать пресет">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <button type="button" id="preset-rename-btn" class="preset-sub-btn" title="Rename preset"
+            data-i18n-title="presets.renameTitle">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 20h9"></path>
               <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
             </svg>
-            <span>Переименовать</span>
+            <span data-i18n="presets.rename">Rename</span>
           </button>
           <span class="btn-with-help">
-            <button type="button" id="preset-group-btn" class="preset-sub-btn" title="Добавить пресет в группу">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <button type="button" id="preset-group-btn" class="preset-sub-btn" title="Add preset to group"
+              data-i18n-title="presets.addToGroupTitle">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"></path>
               </svg>
-              <span>Добавить в группу...</span>
+              <span data-i18n="presets.addToGroup">Add to group...</span>
             </button>
-            <button type="button" class="help-btn" data-help="preset-groups" title="Что это такое?">?</button>
+            <button type="button" class="help-btn" data-help="preset-groups" title="What is this?"
+              data-i18n-title="common.whatIsThis">?</button>
           </span>
           <span class="btn-with-help">
-            <button type="button" id="preset-sort-btn" class="preset-sub-btn" title="Сортировать пресеты">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <button type="button" id="preset-sort-btn" class="preset-sub-btn" title="Sort presets"
+              data-i18n-title="presets.sortTitle">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 6h18"></path>
                 <path d="M7 12h10"></path>
                 <path d="M10 18h4"></path>
               </svg>
-              <span>Сортировка</span>
+              <span data-i18n="presets.sort">Sort</span>
             </button>
-            <button type="button" class="help-btn" data-help="preset-sort" title="Быстрый гайд">?</button>
+            <button type="button" class="help-btn" data-help="preset-sort" title="Quick guide"
+              data-i18n-title="common.quickGuide">?</button>
           </span>
         </div>
 
@@ -122,16 +145,17 @@
               <div class="preset-context-col">
                 <label class="context-unlock-toggle">
                   <input type="checkbox" id="context-unlocked-checkbox">
-                  <span>Разблокировать размер контекста</span>
+                  <span data-i18n="presets.unlockContext">Unlock context size</span>
                 </label>
 
                 <div class="context-header-row">
-                  <span class="field-label">Размер контекста (токенов)</span>
-                  <span id="context-limit-hint" class="field-hint">Лимит эндпоинта: 131 072</span>
+                  <span class="field-label" data-i18n="presets.contextSize">Context size (tokens)</span>
+                  <span id="context-limit-hint" class="field-hint">Endpoint limit: 131,072</span>
                 </div>
 
                 <div class="context-input-row">
-                  <input type="number" id="context-size-input" class="context-number-input" min="1" step="1" value="32768">
+                  <input type="number" id="context-size-input" class="context-number-input" min="1" step="1"
+                    value="32768">
                   <div class="context-chips">
                     <button type="button" class="context-chip-btn" data-context="8192">8k</button>
                     <button type="button" class="context-chip-btn" data-context="16384">16k</button>
@@ -143,69 +167,77 @@
               </div>
 
               <div class="preset-response-col">
-                <span class="field-label">Макс. размер ответа (токенов)</span>
+                <span class="field-label" data-i18n="presets.maxResponse">Max response length (tokens)</span>
                 <input type="number" id="max-response-input" class="context-number-input" min="1" step="1" value="4096">
               </div>
             </div>
 
             <div class="preset-reasoning-col">
-              <span class="field-label">Сила размышлений</span>
+              <span class="field-label" data-i18n="presets.reasoningEffort">Reasoning effort</span>
               <select id="reasoning-effort-select" class="preset-select reasoning-select">
-                <option value="minimal">Минимум</option>
-                <option value="low">Слабо</option>
-                <option value="medium" selected>Средне</option>
-                <option value="high">Высоко</option>
-                <option value="max">Максимально</option>
+                <option value="minimal" data-i18n="presets.reasoningMinimal">Minimal</option>
+                <option value="low" data-i18n="presets.reasoningLow">Low</option>
+                <option value="medium" selected data-i18n="presets.reasoningMedium">Medium</option>
+                <option value="high" data-i18n="presets.reasoningHigh">High</option>
+                <option value="max" data-i18n="presets.reasoningMax">Max</option>
               </select>
             </div>
           </div>
 
           <div class="preset-flags-col">
             <div class="flag-row">
-              <button type="button" class="help-btn" data-help="continue-prefill" title="Что это такое?">?</button>
+              <button type="button" class="help-btn" data-help="continue-prefill" title="What is this?"
+                data-i18n-title="common.whatIsThis">?</button>
               <label class="context-unlock-toggle">
                 <input type="checkbox" id="flag-continue-prefill" data-flag="continuePrefill">
-                <span>Продолжение через prefill</span>
+                <span data-i18n="presets.continuePrefill">Continue prefill</span>
               </label>
             </div>
             <div class="flag-row">
-              <button type="button" class="help-btn" data-help="squash-system" title="Что это такое?">?</button>
+              <button type="button" class="help-btn" data-help="squash-system" title="What is this?"
+                data-i18n-title="common.whatIsThis">?</button>
               <label class="context-unlock-toggle">
                 <input type="checkbox" id="flag-squash-system" data-flag="squashSystem">
-                <span>Объединять системные сообщения</span>
+                <span data-i18n="presets.squashSystem">Squash system messages</span>
               </label>
             </div>
             <div class="flag-row">
-              <button type="button" class="help-btn" data-help="function-calling" title="Что это такое?">?</button>
+              <button type="button" class="help-btn" data-help="function-calling" title="What is this?"
+                data-i18n-title="common.whatIsThis">?</button>
               <label class="context-unlock-toggle">
                 <input type="checkbox" id="flag-function-calling" data-flag="functionCalling">
-                <span>Вызов функций (Tools)</span>
+                <span data-i18n="presets.functionCalling">Function calling (Tools)</span>
               </label>
             </div>
             <div id="function-calling-limit-row" class="flag-subrow hidden">
-              <span class="field-hint">Лимит вызовов (1–50)</span>
-              <input type="number" id="function-calling-limit-input" class="flag-number-input" min="1" max="50" step="1" value="5">
+              <span class="field-hint" data-i18n="presets.functionCallingLimit">Call limit (1–50)</span>
+              <input type="number" id="function-calling-limit-input" class="flag-number-input" min="1" max="50" step="1"
+                value="5">
             </div>
             <div class="flag-row">
-              <button type="button" class="help-btn" data-help="inline-media" title="Что это такое?">?</button>
+              <button type="button" class="help-btn" data-help="inline-media" title="What is this?"
+                data-i18n-title="common.whatIsThis">?</button>
               <label class="context-unlock-toggle">
                 <input type="checkbox" id="flag-inline-media" data-flag="inlineMedia">
-                <span>Отправлять медиафайлы</span>
+                <span data-i18n="presets.inlineMedia">Inline media</span>
               </label>
             </div>
             <div class="flag-row">
-              <button type="button" class="help-btn" data-help="model-reasoning" title="Что это такое?">?</button>
+              <button type="button" class="help-btn" data-help="model-reasoning" title="What is this?"
+                data-i18n-title="common.whatIsThis">?</button>
               <label class="context-unlock-toggle">
                 <input type="checkbox" id="flag-model-reasoning" data-flag="modelReasoning">
-                <span>Запрашивать размышления (Reasoning)</span>
+                <span data-i18n="presets.modelReasoning">Request reasoning</span>
               </label>
             </div>
           </div>
         </div>
 
         <div class="presets-bottom-actions">
-          <button type="button" id="preset-prompts-btn" class="workspace-btn">Промпты</button>
-          <button type="button" id="preset-sampling-btn" class="workspace-btn">Сэмплинг</button>
+          <button type="button" id="preset-prompts-btn" class="workspace-btn"
+            data-i18n="presets.prompts">Prompts</button>
+          <button type="button" id="preset-sampling-btn" class="workspace-btn"
+            data-i18n="presets.sampling">Sampling</button>
         </div>
       </div>
     </div>
@@ -226,11 +258,8 @@
       <div id="messages" class="messages"></div>
 
       <form id="chat-form" class="input-area">
-        <textarea
-          id="user-input"
-          rows="1"
-          placeholder="Напиши сообщение... (Enter — отправить, Shift+Enter — новая строка)"
-        ></textarea>
+        <textarea id="user-input" rows="1"
+          placeholder="Напиши сообщение... (Enter — отправить, Shift+Enter — новая строка)"></textarea>
         <button type="submit" class="send-btn" title="Отправить">→</button>
       </form>
     </main>
@@ -238,10 +267,10 @@
 
   <div id="settings-modal" class="modal hidden">
     <form id="settings-form" class="modal-card">
-      <h2>Настройки API</h2>
+      <h2 data-i18n="apiSettings.title">API settings</h2>
 
       <div class="field-group">
-        <span class="field-label">Режим API</span>
+        <span class="field-label" data-i18n="apiSettings.apiMode">API mode</span>
         <div class="mode-toggle">
           <button type="button" id="api-mode-chat" class="mode-btn active">Chat Completion</button>
           <button type="button" id="api-mode-text" class="mode-btn">Text Completion</button>
@@ -249,15 +278,15 @@
       </div>
 
       <label>
-        Провайдер
+        <span data-i18n="apiSettings.provider">Provider</span>
         <select id="api-provider"></select>
       </label>
 
       <div id="connection-mode-field" class="field-group">
-        <span class="field-label">Подключение</span>
+        <span class="field-label" data-i18n="apiSettings.connection">Connection</span>
         <div class="mode-toggle">
-          <button type="button" id="mode-direct" class="mode-btn active" data-mode="direct">Напрямую</button>
-          <button type="button" id="mode-proxy" class="mode-btn" data-mode="proxy">Через прокси</button>
+          <button type="button" id="mode-direct" class="mode-btn active" data-mode="direct" data-i18n="apiSettings.direct">Direct</button>
+          <button type="button" id="mode-proxy" class="mode-btn" data-mode="proxy" data-i18n="apiSettings.proxy">Proxy</button>
         </div>
       </div>
 
@@ -272,17 +301,17 @@
       </label>
 
       <label>
-        Модель
+        <span data-i18n="apiSettings.model">Model</span>
         <div id="model-select-row" class="model-row">
           <select id="api-model-select"></select>
-          <button type="button" id="refresh-models" class="btn-icon" title="Загрузить список моделей с API">↻</button>
+          <button type="button" id="refresh-models" class="btn-icon" title="Fetch models from API" data-i18n-title="apiSettings.refreshModelsTitle">↻</button>
         </div>
         <input id="api-model" type="text" placeholder="deepseek/deepseek-v4-pro">
         <span id="models-status" class="field-hint"></span>
       </label>
 
       <label id="prompt-template-field" class="hidden">
-        Шаблон промпта
+        <span data-i18n="apiSettings.promptTemplate">Prompt template</span>
         <select id="prompt-template">
           <option value="plain">Plain (User / Assistant)</option>
           <option value="chatml">ChatML (&lt;|im_start|&gt;)</option>
@@ -294,9 +323,9 @@
       <span id="test-status" class="field-hint"></span>
 
       <div class="modal-actions">
-        <button type="button" id="test-connection" class="btn-secondary btn-test">Проверить</button>
-        <button type="button" id="close-settings" class="btn-secondary">Закрыть</button>
-        <button type="submit" class="btn-primary">Сохранить</button>
+        <button type="button" id="test-connection" class="btn-secondary btn-test" data-i18n="apiSettings.test">Test</button>
+        <button type="button" id="close-settings" class="btn-secondary" data-i18n="common.close">Close</button>
+        <button type="submit" class="btn-primary" data-i18n="apiSettings.save">Save</button>
       </div>
     </form>
   </div>
@@ -304,9 +333,11 @@
   <!-- Заглушка окна групп пресетов -->
   <div id="preset-groups-modal" class="modal hidden">
     <div class="groups-modal-card">
-      <button type="button" id="close-preset-groups-btn" class="workspace-close" title="Закрыть">×</button>
-      <p class="groups-empty">Группы ещё не созданы.</p>
-      <button type="button" id="create-preset-group-btn" class="preset-sub-btn">+ Создать группу</button>
+      <button type="button" id="close-preset-groups-btn" class="workspace-close" title="Close"
+        data-i18n-title="common.close">×</button>
+      <p class="groups-empty" data-i18n="presets.groupsEmpty">No groups created yet.</p>
+      <button type="button" id="create-preset-group-btn" class="preset-sub-btn" data-i18n="presets.createGroup">+ Create
+        group</button>
     </div>
   </div>
 
@@ -317,73 +348,82 @@
   <div id="prompts-window" class="floating-window prompts-window hidden">
     <div class="floating-window-header">
       <div class="floating-window-header-left">
-        <span class="floating-window-title">Промпты</span>
+        <span class="floating-window-title" data-i18n="promptsWindow.title">Prompts</span>
         <span class="btn-with-help">
-          <button type="button" id="favorite-prompts-btn" class="prompts-action-btn prompts-header-btn" title="Избранные промпты">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <button type="button" id="favorite-prompts-btn" class="prompts-action-btn prompts-header-btn"
+            title="Favorite prompts" data-i18n-title="promptsWindow.favorites">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
               <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
             </svg>
-            <span>Избранные промпты</span>
+            <span data-i18n="promptsWindow.favorites">Favorite prompts</span>
           </button>
-          <button type="button" class="help-btn" data-help="favorite-prompts" title="Что это такое?">?</button>
+          <button type="button" class="help-btn" data-help="favorite-prompts" title="What is this?" data-i18n-title="common.whatIsThis">?</button>
         </span>
       </div>
       <div class="floating-window-controls">
-        <button type="button" class="floating-win-btn" data-action="minimize" title="Свернуть">−</button>
-        <button type="button" class="floating-win-btn" data-action="fullscreen" title="На весь экран">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <button type="button" class="floating-win-btn" data-action="minimize" title="Minimize" data-i18n-title="floatingWindow.minimize">−</button>
+        <button type="button" class="floating-win-btn" data-action="fullscreen" title="Fullscreen" data-i18n-title="floatingWindow.fullscreen">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
             <polyline points="15 3 21 3 21 9"></polyline>
             <polyline points="9 21 3 21 3 15"></polyline>
             <line x1="21" y1="3" x2="14" y2="10"></line>
             <line x1="3" y1="21" x2="10" y2="14"></line>
           </svg>
         </button>
-        <button type="button" class="floating-win-btn" data-action="close" title="Закрыть">×</button>
+        <button type="button" class="floating-win-btn" data-action="close" title="Close" data-i18n-title="common.close">×</button>
       </div>
     </div>
     <div class="floating-window-body prompts-body">
       <div class="prompts-layout">
         <section class="prompts-panel prompts-list-panel">
           <div class="prompts-toolbar">
-            <button type="button" id="add-prompt-btn" class="prompts-action-btn" title="Добавить промпт">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <button type="button" id="add-prompt-btn" class="prompts-action-btn" title="Add prompt" data-i18n-title="promptsWindow.addPrompt">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
                 <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
                 <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
                 <line x1="8" y1="7" x2="16" y2="7"></line>
                 <line x1="8" y1="11" x2="14" y2="11"></line>
               </svg>
-              <span>Добавить промпт</span>
+              <span data-i18n="promptsWindow.addPrompt">Add prompt</span>
             </button>
 
             <span class="btn-with-help">
-              <button type="button" id="add-prompt-category-btn" class="prompts-action-btn" title="Добавить категорию">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <button type="button" id="add-prompt-category-btn" class="prompts-action-btn" title="Add category" data-i18n-title="promptsWindow.addCategory">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
                   <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"></path>
                 </svg>
-                <span>Добавить категорию</span>
+                <span data-i18n="promptsWindow.addCategory">Add category</span>
               </button>
-              <button type="button" class="help-btn" data-help="prompt-category" title="Что это такое?">?</button>
+              <button type="button" class="help-btn" data-help="prompt-category" title="What is this?" data-i18n-title="common.whatIsThis">?</button>
             </span>
           </div>
 
           <div class="prompts-quick-pick">
             <div class="prompts-quick-label-row">
-              <button type="button" class="help-btn" data-help="prompt-quick-pick" title="Что это такое?">?</button>
-              <span class="field-label">Быстрый выбор</span>
+              <button type="button" class="help-btn" data-help="prompt-quick-pick" title="What is this?" data-i18n-title="common.whatIsThis">?</button>
+              <span class="field-label" data-i18n="promptsWindow.quickPick">Quick pick</span>
             </div>
             <div class="prompts-quick-pick-row">
               <select id="prompt-quick-select" class="preset-select prompts-quick-select">
-                <option value="" disabled selected>Нет промптов</option>
+                <option value="" disabled selected data-i18n="promptsWindow.noPrompts">No prompts</option>
               </select>
               <div class="prompts-quick-actions">
-                <button type="button" id="prompt-quick-add-btn" class="preset-icon-btn prompts-quick-btn" title="Добавить в пресет">
-                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <button type="button" id="prompt-quick-add-btn" class="preset-icon-btn prompts-quick-btn"
+                  title="Add to preset" data-i18n-title="promptsWindow.addToPresetTitle">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
                     <line x1="12" y1="5" x2="12" y2="19"></line>
                     <line x1="5" y1="12" x2="19" y2="12"></line>
                   </svg>
                 </button>
-                <button type="button" id="prompt-quick-delete-btn" class="preset-icon-btn danger prompts-quick-btn" title="Удалить промпт">
-                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <button type="button" id="prompt-quick-delete-btn" class="preset-icon-btn danger prompts-quick-btn"
+                  title="Delete prompt" data-i18n-title="promptsWindow.deletePromptTitle">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
                     <line x1="18" y1="6" x2="6" y2="18"></line>
                     <line x1="6" y1="6" x2="18" y2="18"></line>
                   </svg>
@@ -394,10 +434,12 @@
 
           <div id="prompts-list" class="prompts-list">
             <div class="prompt-item-row">
-              <button type="button" class="prompt-item-btn" data-prompt-id="main">Основной промпт</button>
+              <button type="button" class="prompt-item-btn" data-prompt-id="main" data-i18n="promptsWindow.items.main">Main prompt</button>
               <div class="prompt-row-actions">
-                <button type="button" class="preset-icon-btn prompt-row-btn" data-prompt-action="edit" title="Редактировать">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <button type="button" class="preset-icon-btn prompt-row-btn" data-prompt-action="edit"
+                  title="Edit" data-i18n-title="promptsWindow.editTitle">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 20h9"></path>
                     <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
                   </svg>
@@ -405,10 +447,12 @@
               </div>
             </div>
             <div class="prompt-item-row">
-              <button type="button" class="prompt-item-btn" data-prompt-id="auxiliary">Вспомогательный промпт</button>
+              <button type="button" class="prompt-item-btn" data-prompt-id="auxiliary" data-i18n="promptsWindow.items.auxiliary">Auxiliary prompt</button>
               <div class="prompt-row-actions">
-                <button type="button" class="preset-icon-btn prompt-row-btn" data-prompt-action="edit" title="Редактировать">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <button type="button" class="preset-icon-btn prompt-row-btn" data-prompt-action="edit"
+                  title="Edit" data-i18n-title="promptsWindow.editTitle">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 20h9"></path>
                     <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
                   </svg>
@@ -416,10 +460,12 @@
               </div>
             </div>
             <div class="prompt-item-row">
-              <button type="button" class="prompt-item-btn" data-prompt-id="post-history">Инструкции после истории</button>
+              <button type="button" class="prompt-item-btn" data-prompt-id="post-history" data-i18n="promptsWindow.items.postHistory">Post-history instructions</button>
               <div class="prompt-row-actions">
-                <button type="button" class="preset-icon-btn prompt-row-btn" data-prompt-action="edit" title="Редактировать">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <button type="button" class="preset-icon-btn prompt-row-btn" data-prompt-action="edit"
+                  title="Edit" data-i18n-title="promptsWindow.editTitle">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 20h9"></path>
                     <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
                   </svg>
@@ -427,11 +473,13 @@
               </div>
             </div>
             <div class="prompt-item-row">
-              <button type="button" class="help-btn" data-help="prompt-impersonation" title="Что это такое?">?</button>
-              <button type="button" class="prompt-item-btn" data-prompt-id="impersonation">Промпт для перевоплощения</button>
+              <button type="button" class="help-btn" data-help="prompt-impersonation" title="What is this?" data-i18n-title="common.whatIsThis">?</button>
+              <button type="button" class="prompt-item-btn" data-prompt-id="impersonation" data-i18n="promptsWindow.items.impersonation">Impersonation prompt</button>
               <div class="prompt-row-actions">
-                <button type="button" class="preset-icon-btn prompt-row-btn" data-prompt-action="edit" title="Редактировать">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <button type="button" class="preset-icon-btn prompt-row-btn" data-prompt-action="edit"
+                  title="Edit" data-i18n-title="promptsWindow.editTitle">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 20h9"></path>
                     <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
                   </svg>
@@ -439,33 +487,38 @@
               </div>
             </div>
             <div class="prompt-item-row">
-              <button type="button" class="help-btn" data-help="prompt-world-info-before" title="Что это такое?">?</button>
-              <button type="button" class="prompt-item-btn" data-prompt-id="world-info-before">Информация о мире (до)</button>
+              <button type="button" class="help-btn" data-help="prompt-world-info-before"
+                title="What is this?" data-i18n-title="common.whatIsThis">?</button>
+              <button type="button" class="prompt-item-btn" data-prompt-id="world-info-before" data-i18n="promptsWindow.items.worldInfoBefore">World Info (before)</button>
             </div>
             <div class="prompt-item-row">
-              <button type="button" class="prompt-item-btn" data-prompt-id="persona-description">Описание персоны</button>
+              <button type="button" class="prompt-item-btn" data-prompt-id="persona-description" data-i18n="promptsWindow.items.personaDescription">Persona description</button>
             </div>
             <div class="prompt-item-row">
-              <button type="button" class="help-btn" data-help="prompt-char-description" title="Что это такое?">?</button>
-              <button type="button" class="prompt-item-btn" data-prompt-id="char-description">Описание персонажа</button>
+              <button type="button" class="help-btn" data-help="prompt-char-description"
+                title="What is this?" data-i18n-title="common.whatIsThis">?</button>
+              <button type="button" class="prompt-item-btn" data-prompt-id="char-description" data-i18n="promptsWindow.items.charDescription">Character description</button>
             </div>
             <div class="prompt-item-row">
-              <button type="button" class="help-btn" data-help="prompt-char-personality" title="Что это такое?">?</button>
-              <button type="button" class="prompt-item-btn" data-prompt-id="char-personality">Личность персонажа</button>
+              <button type="button" class="help-btn" data-help="prompt-char-personality"
+                title="What is this?" data-i18n-title="common.whatIsThis">?</button>
+              <button type="button" class="prompt-item-btn" data-prompt-id="char-personality" data-i18n="promptsWindow.items.charPersonality">Character personality</button>
             </div>
             <div class="prompt-item-row">
-              <button type="button" class="prompt-item-btn" data-prompt-id="scenario">Сценарий</button>
+              <button type="button" class="prompt-item-btn" data-prompt-id="scenario" data-i18n="promptsWindow.items.scenario">Scenario</button>
             </div>
             <div class="prompt-item-row">
-              <button type="button" class="help-btn" data-help="prompt-world-info-after" title="Что это такое?">?</button>
-              <button type="button" class="prompt-item-btn" data-prompt-id="world-info-after">Информация о мире (после)</button>
+              <button type="button" class="help-btn" data-help="prompt-world-info-after"
+                title="What is this?" data-i18n-title="common.whatIsThis">?</button>
+              <button type="button" class="prompt-item-btn" data-prompt-id="world-info-after" data-i18n="promptsWindow.items.worldInfoAfter">World Info (after)</button>
             </div>
             <div class="prompt-item-row">
-              <button type="button" class="help-btn" data-help="prompt-dialogue-examples" title="Что это такое?">?</button>
-              <button type="button" class="prompt-item-btn" data-prompt-id="dialogue-examples">Примеры реплик</button>
+              <button type="button" class="help-btn" data-help="prompt-dialogue-examples"
+                title="What is this?" data-i18n-title="common.whatIsThis">?</button>
+              <button type="button" class="prompt-item-btn" data-prompt-id="dialogue-examples" data-i18n="promptsWindow.items.dialogueExamples">Dialogue examples</button>
             </div>
             <div class="prompt-item-row">
-              <button type="button" class="prompt-item-btn" data-prompt-id="chat-history">История чата</button>
+              <button type="button" class="prompt-item-btn" data-prompt-id="chat-history" data-i18n="promptsWindow.items.chatHistory">Chat history</button>
             </div>
           </div>
         </section>
@@ -478,65 +531,71 @@
   <!-- Плавающее окно: Сэмплинг (376x236) -->
   <div id="sampling-window" class="floating-window sampling-window hidden">
     <div class="floating-window-header">
-      <span class="floating-window-title">Сэмплинг</span>
+      <span class="floating-window-title" data-i18n="sampling.title">Sampling</span>
       <div class="floating-window-controls">
-        <button type="button" class="floating-win-btn" data-action="minimize" title="Свернуть">−</button>
-        <button type="button" class="floating-win-btn" data-action="close" title="Закрыть">×</button>
+        <button type="button" class="floating-win-btn" data-action="minimize" title="Minimize" data-i18n-title="floatingWindow.minimize">−</button>
+        <button type="button" class="floating-win-btn" data-action="close" title="Close" data-i18n-title="common.close">×</button>
       </div>
     </div>
     <div class="floating-window-body sampling-body">
       <div class="sampling-row">
         <div class="sampling-label-group">
-          <button type="button" class="help-btn" data-help="sampling-temperature" title="Что это такое?">?</button>
-          <span class="sampling-label">Температура</span>
+          <button type="button" class="help-btn" data-help="sampling-temperature" title="What is this?" data-i18n-title="common.whatIsThis">?</button>
+          <span class="sampling-label" data-i18n="sampling.temperature">Temperature</span>
         </div>
         <div class="sampling-input-group">
           <span class="sampling-range">0–2</span>
-          <input type="number" id="sampling-temperature" class="sampling-number-input" data-sampling="temperature" min="0" max="2" step="0.05" value="1">
+          <input type="number" id="sampling-temperature" class="sampling-number-input" data-sampling="temperature"
+            min="0" max="2" step="0.05" value="1">
         </div>
       </div>
 
       <div class="sampling-row">
         <div class="sampling-label-group">
-          <button type="button" class="help-btn" data-help="sampling-top-k" title="Что это такое?">?</button>
-          <span class="sampling-label">Top K</span>
+          <button type="button" class="help-btn" data-help="sampling-top-k" title="What is this?" data-i18n-title="common.whatIsThis">?</button>
+          <span class="sampling-label" data-i18n="sampling.topK">Top K</span>
         </div>
         <div class="sampling-input-group">
           <span class="sampling-range">0–100</span>
-          <input type="number" id="sampling-top-k" class="sampling-number-input" data-sampling="topK" min="0" max="100" step="1" value="0">
+          <input type="number" id="sampling-top-k" class="sampling-number-input" data-sampling="topK" min="0" max="100"
+            step="1" value="0">
         </div>
       </div>
 
       <div class="sampling-row">
         <div class="sampling-label-group">
-          <button type="button" class="help-btn" data-help="sampling-top-p" title="Что это такое?">?</button>
-          <span class="sampling-label">Top P</span>
+          <button type="button" class="help-btn" data-help="sampling-top-p" title="What is this?" data-i18n-title="common.whatIsThis">?</button>
+          <span class="sampling-label" data-i18n="sampling.topP">Top P</span>
         </div>
         <div class="sampling-input-group">
           <span class="sampling-range">0–1</span>
-          <input type="number" id="sampling-top-p" class="sampling-number-input" data-sampling="topP" min="0" max="1" step="0.01" value="1">
+          <input type="number" id="sampling-top-p" class="sampling-number-input" data-sampling="topP" min="0" max="1"
+            step="0.01" value="1">
         </div>
       </div>
 
       <div class="sampling-row">
         <div class="sampling-label-group">
-          <button type="button" class="help-btn" data-help="sampling-frequency-penalty" title="Что это такое?">?</button>
-          <span class="sampling-label">Штраф за частоту</span>
+          <button type="button" class="help-btn" data-help="sampling-frequency-penalty"
+            title="What is this?" data-i18n-title="common.whatIsThis">?</button>
+          <span class="sampling-label" data-i18n="sampling.frequencyPenalty">Frequency penalty</span>
         </div>
         <div class="sampling-input-group">
           <span class="sampling-range">-2–2</span>
-          <input type="number" id="sampling-frequency-penalty" class="sampling-number-input" data-sampling="frequencyPenalty" min="-2" max="2" step="0.05" value="0">
+          <input type="number" id="sampling-frequency-penalty" class="sampling-number-input"
+            data-sampling="frequencyPenalty" min="-2" max="2" step="0.05" value="0">
         </div>
       </div>
 
       <div class="sampling-row">
         <div class="sampling-label-group">
-          <button type="button" class="help-btn" data-help="sampling-presence-penalty" title="Что это такое?">?</button>
-          <span class="sampling-label">Штраф за присутствие</span>
+          <button type="button" class="help-btn" data-help="sampling-presence-penalty" title="What is this?" data-i18n-title="common.whatIsThis">?</button>
+          <span class="sampling-label" data-i18n="sampling.presencePenalty">Presence penalty</span>
         </div>
         <div class="sampling-input-group">
           <span class="sampling-range">-2–2</span>
-          <input type="number" id="sampling-presence-penalty" class="sampling-number-input" data-sampling="presencePenalty" min="-2" max="2" step="0.05" value="0">
+          <input type="number" id="sampling-presence-penalty" class="sampling-number-input"
+            data-sampling="presencePenalty" min="-2" max="2" step="0.05" value="0">
         </div>
       </div>
     </div>
@@ -544,4 +603,5 @@
 
   <script type="module" src="js/main.js"></script>
 </body>
+
 </html>

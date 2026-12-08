@@ -1,3 +1,5 @@
+import { getNumberLocale, t } from '../i18n.js';
+
 const STORAGE_KEY = 'mt_presets';
 
 const presetSelect = document.getElementById('preset-select');
@@ -93,7 +95,7 @@ async function handlePresetImport(event) {
   if (!file) return;
 
   if (!file.name.toLowerCase().endsWith('.json')) {
-    setStatus('Ошибка: нужен файл с расширением .json.', 'error');
+    setStatus(t('presets.errors.invalidExtension'), 'error');
     return;
   }
 
@@ -102,7 +104,7 @@ async function handlePresetImport(event) {
     const parsed = JSON.parse(rawText);
 
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      setStatus('Ошибка: внутри JSON должен быть объект пресета, а не список или текст.', 'error');
+      setStatus(t('presets.errors.invalidPresetObject'), 'error');
       return;
     }
 
@@ -124,7 +126,7 @@ async function handlePresetImport(event) {
     renderPresetSelect();
     setStatus('');
   } catch {
-    setStatus('Ошибка: файл не является валидным JSON.', 'error');
+    setStatus(t('presets.errors.invalidJson'), 'error');
   }
 }
 
@@ -155,7 +157,7 @@ function resetDeleteConfirm() {
   }
   presetDeleteBtn.classList.remove('confirming');
   presetDeleteBtn.innerHTML = DELETE_ICON_HTML;
-  presetDeleteBtn.title = 'Удалить пресет';
+  presetDeleteBtn.title = t('presets.deleteTitle');
 }
 
 const PROMPT_DELETE_ICON_HTML = promptQuickDeleteBtn.innerHTML;
@@ -168,14 +170,14 @@ function resetPromptDeleteConfirm() {
   }
   promptQuickDeleteBtn.classList.remove('confirming');
   promptQuickDeleteBtn.innerHTML = PROMPT_DELETE_ICON_HTML;
-  promptQuickDeleteBtn.title = 'Удалить промпт';
+  promptQuickDeleteBtn.title = t('promptsWindow.deletePromptTitle');
 }
 
 function handlePromptQuickDelete() {
   if (!promptQuickDeleteBtn.classList.contains('confirming')) {
     promptQuickDeleteBtn.classList.add('confirming');
-    promptQuickDeleteBtn.textContent = 'Удалить?';
-    promptQuickDeleteBtn.title = 'Нажми ещё раз для удаления';
+    promptQuickDeleteBtn.textContent = t('presets.deleteConfirm');
+    promptQuickDeleteBtn.title = t('presets.deleteConfirmTitle');
     promptDeleteConfirmTimer = setTimeout(resetPromptDeleteConfirm, 3000);
     return;
   }
@@ -196,7 +198,7 @@ function resetRowDeleteConfirm() {
   if (activeRowDeleteBtn) {
     activeRowDeleteBtn.classList.remove('confirming');
     activeRowDeleteBtn.innerHTML = activeRowDeleteIconHtml;
-    activeRowDeleteBtn.title = 'Удалить промпт навсегда';
+    activeRowDeleteBtn.title = t('promptsWindow.deleteForeverTitle');
     activeRowDeleteBtn = null;
     activeRowDeleteIconHtml = '';
   }
@@ -213,8 +215,8 @@ function handlePromptRowDelete(deleteBtn) {
   activeRowDeleteBtn = deleteBtn;
   activeRowDeleteIconHtml = deleteBtn.innerHTML;
   deleteBtn.classList.add('confirming');
-  deleteBtn.textContent = 'Удалить?';
-  deleteBtn.title = 'Нажми ещё раз для удаления';
+  deleteBtn.textContent = t('presets.deleteConfirm');
+  deleteBtn.title = t('presets.deleteConfirmTitle');
   activeRowDeleteTimer = setTimeout(resetRowDeleteConfirm, 3000);
 }
 
@@ -236,15 +238,15 @@ function handlePresetDelete() {
 
   if (activePreset.id === 'default') {
     resetDeleteConfirm();
-    setStatus('Нельзя удалить стандартный пресет Default.', 'error');
+    setStatus(t('presets.errors.cannotDeleteDefault'), 'error');
     return;
   }
 
   // Первый клик — включаем красное подтверждение на 3 секунды
   if (!presetDeleteBtn.classList.contains('confirming')) {
     presetDeleteBtn.classList.add('confirming');
-    presetDeleteBtn.textContent = 'Удалить?';
-    presetDeleteBtn.title = 'Нажми ещё раз для удаления';
+    presetDeleteBtn.textContent = t('presets.deleteConfirm');
+    presetDeleteBtn.title = t('presets.deleteConfirmTitle');
     deleteConfirmTimer = setTimeout(resetDeleteConfirm, 3000);
     return;
   }
@@ -290,8 +292,8 @@ function renderContextControls() {
   maxResponseInput.value = presetsState.maxResponseTokens || 4096;
   contextSizeInput.max = unlocked ? '' : String(limit);
   contextLimitHint.textContent = unlocked
-    ? 'Лимит снят (любое значение)'
-    : `Лимит эндпоинта: ${limit.toLocaleString('ru-RU')}`;
+    ? t('presets.contextUnlocked')
+    : t('presets.endpointLimit', { limit: limit.toLocaleString(getNumberLocale()) });
 
   for (const btn of contextChipButtons) {
     const chipVal = Number(btn.dataset.context);

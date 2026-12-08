@@ -1,6 +1,7 @@
 import { PROVIDER_PRESETS, TEXT_PROVIDER_PRESETS, getPresetsForMode } from '../api/providers.js';
 import { getSettings, saveSettings, updateSetting } from '../api/settings.js';
 import { buildRequest, buildModelsUrl, apiFetch, readApiResponse } from '../api/client.js';
+import { t } from '../i18n.js';
 
 const settingsModal = document.getElementById('settings-modal');
 const settingsForm = document.getElementById('settings-form');
@@ -36,7 +37,7 @@ function populateProviders(apiMode = currentApiMode) {
   for (const [key, preset] of Object.entries(presets)) {
     const option = document.createElement('option');
     option.value = key;
-    option.textContent = preset.label || key;
+    option.textContent = preset.labelKey ? t(preset.labelKey) : (preset.label || key);
     apiProviderSelect.appendChild(option);
   }
 }
@@ -45,7 +46,7 @@ function populateProviders(apiMode = currentApiMode) {
 function populateModels(provider, selectedModel, customList = null, apiMode = currentApiMode) {
   const presets = getPresetsForMode(apiMode);
   const preset = presets[provider] || presets.custom;
-  apiModelInput.placeholder = preset.placeholder;
+  apiModelInput.placeholder = preset.placeholderKey ? t(preset.placeholderKey) : preset.placeholder;
   modelsStatus.textContent = '';
 
   // В режиме Text Completion или для Custom при отсутствии загруженного списка — ручной ввод
@@ -57,7 +58,7 @@ function populateModels(provider, selectedModel, customList = null, apiMode = cu
       apiModelSelect.innerHTML = '';
       const manualOption = document.createElement('option');
       manualOption.value = '__manual__';
-      manualOption.textContent = 'Ввести вручную (или нажмите ↻)...';
+      manualOption.textContent = t('apiSettings.manualPromptText');
       apiModelSelect.appendChild(manualOption);
       apiModelSelect.value = '__manual__';
       apiModelInput.classList.remove('hidden');
@@ -86,7 +87,7 @@ function populateModels(provider, selectedModel, customList = null, apiMode = cu
 
   const manualOption = document.createElement('option');
   manualOption.value = '__manual__';
-  manualOption.textContent = 'Ввести вручную...';
+  manualOption.textContent = t('apiSettings.manualPromptChat');
   apiModelSelect.appendChild(manualOption);
 
   if (selectedModel && list.includes(selectedModel)) {
@@ -115,15 +116,15 @@ async function fetchModels() {
   let url = buildModelsUrl(cfg);
 
   if (!url) {
-    modelsStatus.textContent = 'Сначала впиши API URL.';
+    modelsStatus.textContent = t('apiSettings.modelsStatus.needUrl');
     return;
   }
   if (currentApiMode !== 'text' && provider !== 'openrouter' && !apiKey) {
-    modelsStatus.textContent = 'Сначала впиши API Key, чтобы загрузить список моделей.';
+    modelsStatus.textContent = t('apiSettings.modelsStatus.needKey');
     return;
   }
 
-  modelsStatus.textContent = 'Загружаю список моделей...';
+  modelsStatus.textContent = t('apiSettings.modelsStatus.loading');
 
   try {
     const headers = {};
@@ -145,7 +146,7 @@ async function fetchModels() {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error?.message || `Ошибка ${response.status}`);
+      throw new Error(data.error?.message || t('apiSettings.modelsStatus.httpError', { status: response.status }));
     }
 
     let modelIds = [];
@@ -159,14 +160,14 @@ async function fetchModels() {
     }
 
     if (modelIds.length === 0) {
-      throw new Error('Сервер вернул пустой список.');
+      throw new Error(t('apiSettings.modelsStatus.emptyList'));
     }
 
     modelIds.sort();
     populateModels(provider, apiModelInput.value.trim(), modelIds, currentApiMode);
-    modelsStatus.textContent = `Загружено моделей: ${modelIds.length}`;
+    modelsStatus.textContent = t('apiSettings.modelsStatus.loaded', { count: modelIds.length });
   } catch (err) {
-    modelsStatus.textContent = `Не удалось загрузить: ${err.message}`;
+    modelsStatus.textContent = t('apiSettings.modelsStatus.loadFailed', { message: err.message });
   }
 }
 
@@ -186,7 +187,7 @@ function updateConnectionUI(provider, mode, apiMode = currentApiMode) {
     apiUrlLabel.textContent = 'API URL';
     apiUrlInput.placeholder = 'http://127.0.0.1:5001/v1/completions';
     apiUrlInput.required = true;
-    apiKeyInput.placeholder = 'необязательно для локалок';
+    apiKeyInput.placeholder = t('apiSettings.placeholders.optionalLocalKey');
     promptTemplateField.classList.remove('hidden');
     return;
   }
@@ -253,17 +254,17 @@ async function testConnection() {
 
   if (cfg.apiMode !== 'text' && cfg.provider !== 'custom' && !cfg.apiKey) {
     testStatus.className = 'field-hint error';
-    testStatus.textContent = 'Сначала впиши API Key.';
+    testStatus.textContent = t('apiSettings.testStatus.needKey');
     return;
   }
   if ((cfg.apiMode === 'text' || cfg.provider === 'custom' || cfg.connectionMode === 'proxy') && !cfg.apiUrl) {
     testStatus.className = 'field-hint error';
-    testStatus.textContent = 'Сначала впиши URL.';
+    testStatus.textContent = t('apiSettings.testStatus.needUrl');
     return;
   }
   if (cfg.apiMode !== 'text' && !cfg.model) {
     testStatus.className = 'field-hint error';
-    testStatus.textContent = 'Сначала выбери или впиши модель.';
+    testStatus.textContent = t('apiSettings.testStatus.needModel');
     return;
   }
 
@@ -272,20 +273,20 @@ async function testConnection() {
 
   testConnectionBtn.disabled = true;
   testStatus.className = 'field-hint';
-  testStatus.textContent = `Проверяю соединение... (${secondsLeft}с)`;
+  testStatus.textContent = t('apiSettings.testStatus.checking', { seconds: secondsLeft });
 
   const controller = new AbortController();
   const countdownId = setInterval(() => {
     secondsLeft -= 1;
     if (secondsLeft > 0) {
-      testStatus.textContent = `Проверяю соединение... (${secondsLeft}с)`;
+      testStatus.textContent = t('apiSettings.testStatus.checking', { seconds: secondsLeft });
     }
   }, 1000);
   const timeoutId = setTimeout(() => controller.abort(), TEST_TIMEOUT_MS);
 
   const startedAt = performance.now();
   try {
-    const req = buildRequest([{ role: 'user', text: 'Ответь одним словом: ОК' }], cfg);
+    const req = buildRequest([{ role: 'user', text: 'Reply with one word: OK' }], cfg);
     const response = await apiFetch(req.url, {
       method: 'POST',
       headers: req.headers,
@@ -298,18 +299,18 @@ async function testConnection() {
     const sec = ((performance.now() - startedAt) / 1000).toFixed(1);
 
     testStatus.className = 'field-hint ok';
-    testStatus.textContent = `Работает (${sec}с): ${reply.trim().slice(0, 50)}`;
+    testStatus.textContent = t('apiSettings.testStatus.ok', { seconds: sec, reply: reply.trim().slice(0, 50) });
   } catch (err) {
     let msg;
     if (err.name === 'AbortError') {
-      msg = 'Модель не ответила за 60 секунд, запрос сброшен.';
+      msg = t('apiSettings.testStatus.timeout');
     } else if (err.message === 'Failed to fetch') {
-      msg = 'Failed to fetch (возможен CORS или неверный URL)';
+      msg = t('apiSettings.testStatus.corsOrUrl');
     } else {
       msg = err.message;
     }
     testStatus.className = 'field-hint error';
-    testStatus.textContent = `Ошибка: ${msg}`;
+    testStatus.textContent = t('apiSettings.testStatus.error', { message: msg });
   } finally {
     clearInterval(countdownId);
     clearTimeout(timeoutId);

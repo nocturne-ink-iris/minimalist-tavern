@@ -36,3 +36,10 @@
 - Refactor: split `style.css` into modular stylesheets under `css/` (`base.css`, `home.css`, `presets.css`, `floating-windows.css`, `prompts.css`, `chat.css`).
 
 # V0.7
+- New: added minimalist custom scrollbar styling across the application (`css/base.css`);
+- New: populated the Prompts list with 12 default prompt entries (`Main prompt`, `Auxiliary prompt`, `Post-history instructions`, `Impersonation prompt`, `World Info (before)`, `Persona description`, `Character description`, `Character personality`, `Scenario`, `World Info (after)`, `Dialogue examples`, `Chat history`), `?` help icons, edit buttons, and grid row styling (`index.html`, `css/prompts.css`);
+- New: added row-level prompt edit and 3-second two-click delete confirmation handlers in `js/ui/presets.js`;
+- New: added an `i18n` localization foundation (`js/i18n.js`, `js/locales/en.js`) with `data-i18n` / `data-i18n-title` binding, placeholder formatting, and locale-aware number formatting, initialized in `js/main.js`;
+- New: translated Workspace, Presets (including Preset Groups modal and dynamic status/error messages), Sampling, Prompts, floating window controls (`js/ui/floating-windows.js`), and API Settings (Chat & Text Completion across `js/ui/settings-modal.js`, `js/api/providers.js`, and `js/api/client.js`) to English as the default UI language (`<html lang="en">`);
+- Change: removed the remove-from-preset (`−`) button from the Quick pick prompt selector and adjusted Prompts list alignment (`index.html`, `css/prompts.css`);
+- Docs: added project `README.md`.

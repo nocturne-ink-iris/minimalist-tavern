@@ -1,5 +1,6 @@
 import { PROVIDER_PRESETS, TEXT_PROVIDER_PRESETS, PROMPT_TEMPLATES } from './providers.js';
 import { getSettings } from './settings.js';
+import { t } from '../i18n.js';
 
 // Убирает лишние "/" в конце URL и дописывает версию (например, /v1) и нужный хвост
 // (например, /chat/completions или /messages), если их ещё нет
@@ -221,7 +222,7 @@ async function readSseStream(response, extractDelta, pendingMsg, onUpdate = null
   }
 
   if (!state.started || !pendingMsg.text) {
-    throw new Error('Модель вернула пустой ответ.');
+    throw new Error(t('apiClient.emptyResponse'));
   }
 }
 
@@ -235,7 +236,7 @@ export async function readApiResponse(response, req, targetMsg, onUpdate = null)
     } catch {
       // Если сервер прислал ошибку не в JSON — покажем её сырым текстом ниже
     }
-    throw new Error(errorMessage || errorText || `Ошибка сервера: ${response.status}`);
+    throw new Error(errorMessage || errorText || t('apiClient.serverError', { status: response.status }));
   }
 
   const contentType = response.headers.get('content-type') || '';
@@ -253,7 +254,7 @@ export async function readApiResponse(response, req, targetMsg, onUpdate = null)
       processSseLine(line, req.extractStreamDelta, targetMsg, state);
     }
     if (!state.started || !targetMsg.text) {
-      throw new Error('Модель вернула пустой ответ.');
+      throw new Error(t('apiClient.emptyResponse'));
     }
     return targetMsg.text;
   }
@@ -261,7 +262,7 @@ export async function readApiResponse(response, req, targetMsg, onUpdate = null)
   const data = JSON.parse(rawText);
   const reply = req.extractReply(data);
   if (!reply) {
-    throw new Error('Модель вернула пустой ответ.');
+    throw new Error(t('apiClient.emptyResponse'));
   }
   targetMsg.text = reply;
   return reply;
